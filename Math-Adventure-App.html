@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure - Equivalent Subtraction</title>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure - Equivalent Subtraction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            background: #FFD700;
+            height: 100%;
+            width: 60%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .stars {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 20px;
+        }
+
+        .main-content {
+            padding: 20px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .character {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .character-avatar {
+            font-size: 80px;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .speech-bubble {
+            background: white;
+            border: 3px solid #4ECDC4;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 10px 0;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #4ECDC4;
+        }
+
+        .game-section {
+            background: #F0F8FF;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #87CEEB;
+        }
+
+        .game-title {
+            font-size: 20px;
+            color: #FF6B6B;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .matching-game {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .expression-card {
+            background: linear-gradient(45deg, #FFE4E1, #F0E68C);
+            border: 3px solid #FF69B4;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            position: relative;
+        }
+
+        .expression-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .expression-card.selected {
+            background: linear-gradient(45deg, #98FB98, #87CEEB);
+            border-color: #32CD32;
+            transform: scale(1.1);
+        }
+
+        .expression-card.matched {
+            background: linear-gradient(45deg, #90EE90, #FFD700);
+            border-color: #228B22;
+            animation: celebrate 0.6s ease;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1); }
+        }
+
+        .treasure-hunt {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .treasure-chest {
+            font-size: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .treasure-chest:hover {
+            transform: scale(1.1);
+        }
+
+        .treasure-chest.unlocked {
+            animation: treasure-open 1s ease;
+        }
+
+        @keyframes treasure-open {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1); }
+        }
+
+        .problem-display {
+            background: white;
+            border: 3px solid #FF6B6B;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .answer-btn {
+            background: linear-gradient(45deg, #FFB6C1, #DDA0DD);
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(45deg, #90EE90, #98FB98);
+            animation: correct-answer 0.6s ease;
+        }
+
+        .answer-btn.incorrect {
+            background: linear-gradient(45deg, #FFB6C1, #FFA07A);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correct-answer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.positive {
+            background: #E6FFE6;
+            color: #228B22;
+            border: 2px solid #90EE90;
+        }
+
+        .feedback.negative {
+            background: #FFE6E6;
+            color: #DC143C;
+            border: 2px solid #FFB6C1;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            background: linear-gradient(45deg, #4ECDC4, #45B7B8);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sound-btn {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sound-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .floating-points {
+            position: absolute;
+            font-size: 20px;
+            font-weight: bold;
+            color: #FFD700;
+            pointer-events: none;
+            animation: float-up 2s ease-out forwards;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+
+        .level-complete {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            border: 3px solid #FF8C00;
+            animation: level-complete 1s ease;
+        }
+
+        @keyframes level-complete {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .level-complete h2 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .level-complete .stars-earned {
+            font-size: 30px;
+            margin: 10px 0;
+        }
+    </style>
+
+</head>
+<body>
+    
+    <div class="app-container">
+        <div class="header">
+            <button class="sound-btn" onclick="toggleSound()">🔊</button>
+            <div class="stars">⭐⭐⭐</div>
+            <h1>Math Adventure</h1>
+            <p>Equivalent Subtraction</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Learning Mode -->
+            <div id="learningMode" class="hidden">
+                <div class="character">
+                    <div class="character-avatar" onclick="speakIntro()">🦊</div>
+                    <div class="speech-bubble">
+                        <p>Hi! I'm Foxy the Math Explorer! Let's learn about equivalent subtraction expressions together! 🎯</p>
+                    </div>
+                </div>
+
+                <div class="game-section">
+                    <div class="game-title">🎓 Learning Time!</div>
+                    <div class="problem-display">
+                        10 - 5 = 5
+                    </div>
+                    <div class="speech-bubble">
+                        <p>Look! 10 - 5 equals 5. But did you know that 6 - 1 also equals 5? They're equivalent! 🌟</p>
+                    </div>
+                    <div class="problem-display">
+                        6 - 1 = 5
+                    </div>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" onclick="startMatching()">Let's Practice! 🎮</button>
+                </div>
+            </div>
+
+            <!-- Matching Game -->
+            <div id="matchingGame" class="hidden">
+                <div class="character">
+                    <div class="character-avatar">🦊</div>
+                    <div class="speech-bubble">
+                        <p>Match the equivalent expressions! Tap two cards that equal the same number! 🎯</p>
+                    </div>
+                </div>
+
+                <div class="game-section">
+                    <div class="game-title">🧩 Puzzle Matching</div>
+                    <div class="matching-game" id="matchingCards"><div class="expression-card" data-expression="11 - 2" data-answer="9">11 - 2</div><div class="expression-card" data-expression="13 - 4" data-answer="9">13 - 4</div><div class="expression-card" data-expression="8 - 4" data-answer="4">8 - 4</div><div class="expression-card" data-expression="9 - 5" data-answer="4">9 - 5</div></div>
+                    <div class="feedback" id="matchingFeedback"></div>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" onclick="showLearning()">← Back</button>
+                    <button class="nav-btn" onclick="startTreasureHunt()">Treasure Hunt! 🏴‍☠️</button>
+                </div>
+            </div>
+
+            <!-- Treasure Hunt -->
+            <div id="treasureHunt" class="hidden">
+                <div class="character">
+                    <div class="character-avatar">🦊</div>
+                    <div class="speech-bubble">
+                        <p>Solve the subtraction problem to unlock the treasure chest! 💰</p>
+                    </div>
+                </div>
+
+                <div class="game-section">
+                    <div class="game-title">🏴‍☠️ Treasure Hunt</div>
+                    <div class="problem-display" id="treasureProblem">10 - 4 = ?</div>
+                    <div class="answer-options" id="treasureAnswers"><button class="answer-btn" style="pointer-events: auto;">5</button><button class="answer-btn" style="pointer-events: auto;">6</button><button class="answer-btn" style="pointer-events: auto;">4</button><button class="answer-btn" style="pointer-events: auto;">7</button></div>
+                    <div class="treasure-hunt">
+                        <div class="treasure-chest" id="treasureChest">🏴‍☠️</div>
+                    </div>
+                    <div class="feedback negative" id="treasureFeedback" style="display: none;">Try again! Think about what number makes the subtraction true! 🤔</div>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" onclick="showMatching()">← Matching</button>
+                    <button class="nav-btn" onclick="showProgress()">My Progress 📊</button>
+                </div>
+            </div>
+
+            <!-- Progress/Character Builder -->
+            <div id="progressView" class="">
+                <div class="character">
+                    <div class="character-avatar" id="customCharacter">🦊</div>
+                    <div class="speech-bubble">
+                        <p>Great job! You've earned <span id="totalPoints">175</span> points! Customize me! 🎨</p>
+                    </div>
+                </div>
+
+                <div class="game-section">
+                    <div class="game-title">🏆 My Progress</div>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="font-size: 24px; margin: 10px 0;">⭐⭐⭐</div>
+                        <p style="font-size: 18px; color: #333;">Level 3 Complete!</p>
+                        <p style="color: #666;">Problems Solved: 12/15</p>
+                    </div>
+
+                    <div class="game-title">🎨 Character Builder</div>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0;">
+                        <button class="answer-btn" onclick="changeCharacter('🦊')">🦊</button>
+                        <button class="answer-btn" onclick="changeCharacter('🐱')">🐱</button>
+                        <button class="answer-btn" onclick="changeCharacter('🐶')">🐶</button>
+                        <button class="answer-btn" onclick="changeCharacter('🐼')">🐼</button>
+                        <button class="answer-btn" onclick="changeCharacter('🦁')">🦁</button>
+                        <button class="answer-btn" onclick="changeCharacter('🐸')">🐸</button>
+                        <button class="answer-btn" onclick="changeCharacter('🐧')">🐧</button>
+                        <button class="answer-btn" onclick="changeCharacter('🦄')">🦄</button>
+                    </div>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn" onclick="showTreasureHunt()">← Treasure Hunt</button>
+                    <button class="nav-btn" onclick="downloadApp()">Download App 📱</button>
+                    <button class="nav-btn" onclick="showLearning()">Start Over 🔄</button>
+                </div>
+            </div>
+
+            <!-- Level Complete Modal -->
+            <div id="levelComplete" class="level-complete">
+                <h2>🎉 Amazing Work! 🎉</h2>
+                <div class="stars-earned">⭐⭐⭐</div>
+                <p style="color: white; font-size: 18px;">You've mastered equivalent subtraction!</p>
+                <button class="nav-btn" onclick="hideLevelComplete()" style="margin-top: 15px;">Continue Adventure! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCharacter = '🦊';
+        let points = 150;
+        let soundEnabled = true;
+        let selectedCards = [];
+        let matchedPairs = 0;
+        let currentTreasureProblem = null;
+
+        // Matching game data
+        const matchingProblems = [
+            { expressions: ['8 - 3', '9 - 4'], answer: 5 },
+            { expressions: ['7 - 2', '10 - 5'], answer: 5 },
+            { expressions: ['6 - 1', '12 - 7'], answer: 5 },
+            { expressions: ['9 - 6', '7 - 4'], answer: 3 },
+            { expressions: ['15 - 9', '8 - 2'], answer: 6 },
+            { expressions: ['11 - 4', '9 - 2'], answer: 7 },
+            { expressions: ['10 - 2', '12 - 4'], answer: 8 },
+            { expressions: ['13 - 4', '11 - 2'], answer: 9 },
+            { expressions: ['14 - 4', '12 - 2'], answer: 10 },
+            { expressions: ['6 - 4', '5 - 3'], answer: 2 },
+            { expressions: ['8 - 4', '9 - 5'], answer: 4 },
+            { expressions: ['7 - 6', '3 - 2'], answer: 1 }
+        ];
+
+        // Treasure hunt problems
+        const treasureProblems = [
+            { problem: '8 - 3 = ?', correct: 5, options: [3, 5, 6, 4] },
+            { problem: '10 - 4 = ?', correct: 6, options: [5, 6, 7, 4] },
+            { problem: '7 - 2 = ?', correct: 5, options: [4, 5, 6, 3] },
+            { problem: '9 - 5 = ?', correct: 4, options: [3, 4, 5, 6] },
+            { problem: '12 - 7 = ?', correct: 5, options: [4, 5, 6, 7] },
+            { problem: '15 - 8 = ?', correct: 7, options: [6, 7, 8, 9] },
+            { problem: '11 - 3 = ?', correct: 8, options: [7, 8, 9, 6] },
+            { problem: '13 - 4 = ?', correct: 9, options: [8, 9, 10, 7] },
+            { problem: '14 - 4 = ?', correct: 10, options: [9, 10, 11, 8] },
+            { problem: '6 - 4 = ?', correct: 2, options: [1, 2, 3, 4] },
+            { problem: '5 - 4 = ?', correct: 1, options: [0, 1, 2, 3] },
+            { problem: '16 - 7 = ?', correct: 9, options: [8, 9, 10, 7] }
+        ];
+
+        // Different treasures to unlock
+        const treasures = ['🎒', '👟', '🍫', '⚽', '🧸', '👕', '🧢', '👒', '🎁', '💎', '🏆', '🎮', '📚', '🎨', '🎪', '🎭', '🎯', '🎲'];
+        let currentTreasureIndex = 0;
+
+        let backgroundMusic = null;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.querySelector('.sound-btn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (soundEnabled) {
+                playSound('click');
+                startBackgroundMusic();
+            } else {
+                stopBackgroundMusic();
+            }
+        }
+
+        function startBackgroundMusic() {
+            if (!soundEnabled || backgroundMusic) return;
+            
+            // Create a jolly, energetic background melody using Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create a simple melody pattern
+            const melody = [
+                { note: 523.25, duration: 0.3 }, // C5
+                { note: 587.33, duration: 0.3 }, // D5
+                { note: 659.25, duration: 0.3 }, // E5
+                { note: 698.46, duration: 0.3 }, // F5
+                { note: 783.99, duration: 0.6 }, // G5
+                { note: 659.25, duration: 0.3 }, // E5
+                { note: 523.25, duration: 0.6 }, // C5
+                { note: 587.33, duration: 0.3 }, // D5
+                { note: 659.25, duration: 0.9 }  // E5
+            ];
+            
+            let currentTime = audioContext.currentTime;
+            let noteIndex = 0;
+            
+            function playNextNote() {
+                if (!soundEnabled) return;
+                
+                const note = melody[noteIndex % melody.length];
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(note.note, currentTime);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.05, currentTime + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, currentTime + note.duration);
+                
+                oscillator.start(currentTime);
+                oscillator.stop(currentTime + note.duration);
+                
+                currentTime += note.duration + 0.1;
+                noteIndex++;
+                
+                // Schedule next note
+                setTimeout(() => {
+                    if (soundEnabled) playNextNote();
+                }, (note.duration + 0.1) * 1000);
+            }
+            
+            backgroundMusic = { playing: true };
+            playNextNote();
+        }
+
+        function stopBackgroundMusic() {
+            if (backgroundMusic) {
+                backgroundMusic.playing = false;
+                backgroundMusic = null;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            // Create audio context for sound effects
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'correct':
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                    break;
+                case 'incorrect':
+                    oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3
+                    break;
+                case 'click':
+                    oscillator.frequency.setValueAtTime(440, audioContext.currentTime); // A4
+                    break;
+                case 'treasure':
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    break;
+            }
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function speakIntro() {
+            playSound('click');
+            showFloatingPoints(50, event.target);
+        }
+
+        function showFloatingPoints(pointValue, element) {
+            const floatingPoints = document.createElement('div');
+            floatingPoints.className = 'floating-points';
+            floatingPoints.textContent = `+${pointValue}`;
+            
+            const rect = element.getBoundingClientRect();
+            floatingPoints.style.left = rect.left + rect.width/2 + 'px';
+            floatingPoints.style.top = rect.top + 'px';
+            floatingPoints.style.position = 'fixed';
+            
+            document.body.appendChild(floatingPoints);
+            
+            setTimeout(() => {
+                document.body.removeChild(floatingPoints);
+            }, 2000);
+            
+            points += pointValue;
+            document.getElementById('totalPoints').textContent = points;
+        }
+
+        function showLearning() {
+            hideAllSections();
+            document.getElementById('learningMode').classList.remove('hidden');
+            updateProgress(20);
+        }
+
+        function startMatching() {
+            hideAllSections();
+            document.getElementById('matchingGame').classList.remove('hidden');
+            generateMatchingCards();
+            updateProgress(40);
+        }
+
+        function showMatching() {
+            hideAllSections();
+            document.getElementById('matchingGame').classList.remove('hidden');
+            updateProgress(40);
+        }
+
+        function startTreasureHunt() {
+            hideAllSections();
+            document.getElementById('treasureHunt').classList.remove('hidden');
+            generateTreasureProblem();
+            updateProgress(60);
+        }
+
+        function showTreasureHunt() {
+            hideAllSections();
+            document.getElementById('treasureHunt').classList.remove('hidden');
+            updateProgress(60);
+        }
+
+        function showProgress() {
+            hideAllSections();
+            document.getElementById('progressView').classList.remove('hidden');
+            updateProgress(100);
+            setTimeout(() => {
+                document.getElementById('levelComplete').classList.remove('hidden');
+            }, 500);
+        }
+
+        function hideAllSections() {
+            const sections = ['learningMode', 'matchingGame', 'treasureHunt', 'progressView'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function generateMatchingCards() {
+            const container = document.getElementById('matchingCards');
+            container.innerHTML = '';
+            selectedCards = [];
+            matchedPairs = 0;
+            
+            // Get random problems for variety
+            const shuffledProblems = [...matchingProblems].sort(() => Math.random() - 0.5);
+            const problems = shuffledProblems.slice(0, 2);
+            const allExpressions = [];
+            
+            problems.forEach(problem => {
+                allExpressions.push(...problem.expressions);
+            });
+            
+            // Shuffle expressions
+            allExpressions.sort(() => Math.random() - 0.5);
+            
+            allExpressions.forEach((expression, index) => {
+                const card = document.createElement('div');
+                card.className = 'expression-card';
+                card.textContent = expression;
+                card.dataset.expression = expression;
+                card.dataset.answer = getAnswerForExpression(expression);
+                card.onclick = () => selectCard(card);
+                container.appendChild(card);
+            });
+        }
+
+        function getAnswerForExpression(expression) {
+            // Simple evaluation for basic subtraction
+            const parts = expression.split(' - ');
+            return parseInt(parts[0]) - parseInt(parts[1]);
+        }
+
+        function selectCard(card) {
+            if (card.classList.contains('matched') || selectedCards.includes(card)) return;
+            
+            playSound('click');
+            
+            if (selectedCards.length < 2) {
+                card.classList.add('selected');
+                selectedCards.push(card);
+                
+                if (selectedCards.length === 2) {
+                    setTimeout(checkMatch, 500);
+                }
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = selectedCards;
+            const answer1 = parseInt(card1.dataset.answer);
+            const answer2 = parseInt(card2.dataset.answer);
+            
+            if (answer1 === answer2) {
+                // Correct match
+                card1.classList.remove('selected');
+                card2.classList.remove('selected');
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                
+                playSound('correct');
+                showFeedback('Great job! Those expressions are equivalent! 🌟', 'positive', 'matchingFeedback');
+                showFloatingPoints(100, card1);
+                
+                matchedPairs++;
+                if (matchedPairs >= 2) {
+                    setTimeout(() => {
+                        showFeedback('Amazing! You matched all pairs! Ready for treasure hunting? 🏴‍☠️', 'positive', 'matchingFeedback');
+                    }, 1000);
+                }
+            } else {
+                // Incorrect match
+                playSound('incorrect');
+                card1.classList.add('incorrect');
+                card2.classList.add('incorrect');
+                showFeedback('Not quite! Try again. Look for expressions with the same answer! 🤔', 'negative', 'matchingFeedback');
+                
+                setTimeout(() => {
+                    card1.classList.remove('selected', 'incorrect');
+                    card2.classList.remove('selected', 'incorrect');
+                }, 1000);
+            }
+            
+            selectedCards = [];
+        }
+
+        function generateTreasureProblem() {
+            const randomProblem = treasureProblems[Math.floor(Math.random() * treasureProblems.length)];
+            currentTreasureProblem = randomProblem;
+            
+            document.getElementById('treasureProblem').textContent = randomProblem.problem;
+            
+            const answersContainer = document.getElementById('treasureAnswers');
+            answersContainer.innerHTML = '';
+            
+            // Shuffle options
+            const shuffledOptions = [...randomProblem.options].sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = option;
+                button.onclick = () => checkTreasureAnswer(option, button);
+                answersContainer.appendChild(button);
+            });
+            
+            // Reset treasure chest
+            document.getElementById('treasureChest').textContent = '🏴‍☠️';
+            document.getElementById('treasureChest').classList.remove('unlocked');
+        }
+
+        function checkTreasureAnswer(selectedAnswer, button) {
+            const buttons = document.querySelectorAll('#treasureAnswers .answer-btn');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            if (selectedAnswer === currentTreasureProblem.correct) {
+                button.classList.add('correct');
+                playSound('treasure');
+                showFeedback('Correct! You unlocked the treasure! 💰', 'positive', 'treasureFeedback');
+                
+                // Unlock treasure chest with different treasures
+                const chest = document.getElementById('treasureChest');
+                chest.textContent = treasures[currentTreasureIndex % treasures.length];
+                chest.classList.add('unlocked');
+                currentTreasureIndex++;
+                
+                showFloatingPoints(200, button);
+                
+                setTimeout(() => {
+                    generateTreasureProblem(); // Generate new problem
+                    buttons.forEach(btn => btn.style.pointerEvents = 'auto');
+                }, 2000);
+            } else {
+                button.classList.add('incorrect');
+                playSound('incorrect');
+                showFeedback('Try again! Think about what number makes the subtraction true! 🤔', 'negative', 'treasureFeedback');
+                
+                setTimeout(() => {
+                    button.classList.remove('incorrect');
+                    buttons.forEach(btn => btn.style.pointerEvents = 'auto');
+                }, 1500);
+            }
+        }
+
+        function showFeedback(message, type, elementId) {
+            const feedback = document.getElementById(elementId);
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.style.display = 'block';
+            
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 3000);
+        }
+
+        function changeCharacter(newCharacter) {
+            currentCharacter = newCharacter;
+            document.getElementById('customCharacter').textContent = newCharacter;
+            document.querySelectorAll('.character-avatar').forEach(avatar => {
+                avatar.textContent = newCharacter;
+            });
+            playSound('click');
+            showFloatingPoints(25, event.target);
+        }
+
+        function hideLevelComplete() {
+            document.getElementById('levelComplete').classList.add('hidden');
+            playSound('click');
+        }
+
+        function downloadApp() {
+            playSound('click');
+            
+            // Get the complete HTML content
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure - Equivalent Subtraction</title>
+    ${document.head.innerHTML}
+</head>
+<body>
+    ${document.body.innerHTML}
+</body>
+</html>`;
+            
+            // Create a blob with the HTML content
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            
+            // Create a download link
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            downloadLink.download = 'Math-Adventure-App.html';
+            
+            // Trigger the download
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            
+            // Show feedback
+            showFeedback('App downloaded! Open the HTML file to play offline! 📱', 'positive', 'treasureFeedback');
+            showFloatingPoints(50, event.target);
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            showLearning();
+            
+            // Start background music after user interaction
+            setTimeout(() => {
+                if (soundEnabled) {
+                    startBackgroundMusic();
+                }
+            }, 1000);
+            
+            // Add some initial animation
+            setTimeout(() => {
+                const avatar = document.querySelector('.character-avatar');
+                if (avatar) {
+                    showFloatingPoints(25, avatar);
+                }
+            }, 1500);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96ff8d85875fa9ac',t:'MTc1NTMzMjg0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: none; visibility: hidden;"></iframe>
+
+
+</body>
+</html>
